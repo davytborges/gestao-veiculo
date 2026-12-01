@@ -96,6 +96,16 @@ main.wrap{max-width:1160px}
 .home-comp-row{display:grid;grid-template-columns:1fr auto;column-gap:10px;padding:11px 0;border-bottom:1px solid var(--stroke)}
 .home-comp-row span{font-size:13px}.home-comp-row b{color:#e8fff6}.home-comp-row small{grid-column:2;color:var(--muted);text-align:right;margin-top:3px}
 .home-comp-row small.good{color:#52ddb0}.home-comp-row small.bad{color:#ff9b9d}
+.home-week-summary{display:flex;flex-direction:column}
+.home-week-summary .home-heading{align-items:flex-start}
+.home-week-summary .home-heading>div{min-width:0}
+.home-week-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.home-week-grid>div{background:var(--panel2);border-radius:11px;padding:10px 11px;min-width:0}
+.home-week-grid span{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+.home-week-grid strong{display:block;color:#e8fff6;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.home-week-grid strong.accent{color:var(--accent)}
+.home-week-note{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.4}
+.home-legacy-comparison{display:none!important}
 .home-eff-periods{display:flex;align-items:center;gap:5px;background:var(--panel2);padding:4px;border-radius:12px}.home-eff-periods button{border:0;background:transparent;color:#d5e7f5;padding:8px 12px;border-radius:9px;font-size:12px;white-space:nowrap}.home-eff-periods button.selected{background:var(--accent);color:#082c22}.home-eff-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(200px,1fr);gap:18px;margin-top:12px}
 .home-chart-wrap{min-width:0;position:relative}.home-chart-wrap svg{width:100%;display:block;min-height:130px;max-height:255px}.home-chart-note{font-size:11px;color:var(--muted);margin:8px 0}
 .home-efficiency .home-chart-wrap svg{touch-action:manipulation}.home-efficiency .eff-marker-hit{cursor:pointer;outline:none}.home-efficiency .eff-marker-hit:focus-visible{stroke:#fff;stroke-width:2}.home-eff-numbers{display:grid;gap:9px}.home-eff-numbers>div{padding:13px;background:var(--panel2);border-radius:11px}.home-eff-numbers strong{color:var(--accent);font-size:18px}
@@ -303,12 +313,25 @@ button.icon-action:focus-visible{outline:2px solid var(--accent);outline-offset:
       <div class="home-stats"><div><span>Km rodados</span><b id="homeKm">0 km</b></div><div><span>Consumo elétrico</span><b id="homeKwh">0 kWh</b></div><div><span>Tempo</span><b id="homeTime">0h00min</b></div><div><span>Gasto com energia</span><b id="homeEnergyCost">R$ 0,00</b></div></div>
       <div class="home-financial-stats"><div><span>Bruto por hora</span><b id="homeGrossHour">—</b></div><div><span>Lucro por hora</span><b id="homeHour">—</b></div><div><span>Bruto por km</span><b id="homeGrossKm">—</b></div><div><span>Lucro por km</span><b id="homePerKm">—</b></div></div>
     </article>
-    <article class="card home-comparison"><div class="home-heading"><h2>▥ Comparativo de desempenho</h2></div>
-      <div class="home-segments" role="group" aria-label="Quantidade de dias trabalhados para comparação"><button type="button" class="selected" data-home-period="7">7 dias</button><button type="button" data-home-period="15">15 dias</button><button type="button" data-home-period="30">30 dias</button></div>
-      <div class="home-comp-row"><span>Lucro por hora</span><b id="cmpHour">—</b><small id="cmpHourChange">—</small></div>
-      <div class="home-comp-row"><span>Lucro por km</span><b id="cmpKm">—</b><small id="cmpKmChange">—</small></div>
-      <div class="home-comp-row"><span>Faturamento</span><b id="cmpRevenue">R$ 0,00</b><small id="cmpRevenueChange">—</small></div>
-      <p class="hint" id="cmpCaption">Comparando dias com corridas, sem contar dias vazios.</p>
+    <article class="card home-comparison home-week-summary"><div class="home-heading"><div><h2>▥ Resumo da última semana</h2><p class="hint" id="homeWeekRange">Segunda a domingo</p></div><span class="home-pill">Última semana</span></div>
+      <div class="home-week-grid">
+        <div><span>Faturamento</span><strong id="weekRevenue" class="accent">R$ 0,00</strong></div>
+        <div><span>Lucro estimado</span><strong id="weekProfit" class="accent">R$ 0,00</strong></div>
+        <div><span>Km / horas</span><strong id="weekDistance">0 km / 0h00min</strong></div>
+        <div><span>Energia consumida</span><strong id="weekEnergy">0 kWh</strong></div>
+        <div><span>Custos de energia</span><strong id="weekEnergyCost">R$ 0,00</strong></div>
+        <div><span>Reserva do veículo</span><strong id="weekReserve">R$ 0,00</strong></div>
+        <div><span>Despesas operacionais</span><strong id="weekExpenses">R$ 0,00</strong></div>
+        <div><span>Lucro/km · hora</span><strong id="weekRatios">—</strong></div>
+      </div>
+      <p class="home-week-note" id="homeWeekNote">Resumo automático da última semana fechada.</p>
+      <div class="home-legacy-comparison" aria-hidden="true">
+        <div class="home-segments" role="group" aria-label="Quantidade de dias trabalhados para comparação"><button type="button" class="selected" data-home-period="7">7 dias</button><button type="button" data-home-period="15">15 dias</button><button type="button" data-home-period="30">30 dias</button></div>
+        <div class="home-comp-row"><span>Lucro por hora</span><b id="cmpHour">—</b><small id="cmpHourChange">—</small></div>
+        <div class="home-comp-row"><span>Lucro por km</span><b id="cmpKm">—</b><small id="cmpKmChange">—</small></div>
+        <div class="home-comp-row"><span>Faturamento</span><b id="cmpRevenue">R$ 0,00</b><small id="cmpRevenueChange">—</small></div>
+        <p class="hint" id="cmpCaption">Comparando dias com corridas, sem contar dias vazios.</p>
+      </div>
     </article>
   </div>
   <article class="card home-performance" aria-labelledby="perfTitle">
@@ -536,4 +559,77 @@ function install(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 })();
-</script></body></html>
+</script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+let weeklySummaryBusy=false;
+let weeklySummaryTimer=null;
+const parseDate=value=>{const d=new Date((value||'')+'T12:00:00');return Number.isNaN(d.getTime())?null:d};
+const addDays=(date,days)=>{const next=new Date(date);next.setDate(next.getDate()+days);return next};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const brDate=d=>`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+const mondayOf=date=>{const d=new Date(date);d.setHours(12,0,0,0);const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d};
+function dispatch(el,type){if(!el)return;el.dispatchEvent(new Event(type,{bubbles:true}))}
+function fillWeekCard(values){
+  const map={weekRevenue:'R$ 0,00',weekProfit:'R$ 0,00',weekDistance:'0 km / 0h00min',weekEnergy:'0 kWh',weekEnergyCost:'R$ 0,00',weekReserve:'R$ 0,00',weekExpenses:'R$ 0,00',weekRatios:'—'};
+  for(const [id,fallback] of Object.entries(map)){const el=$(id);if(el)el.textContent=values?.[id]||fallback}
+}
+function updateWeekFromSummary(){
+  if(weeklySummaryBusy)return;
+  const periodMode=$('periodMode'),filterWeek=$('filterWeek');
+  if(!periodMode||!filterWeek){if((window.__weekSummaryRetries||0)<12){window.__weekSummaryRetries=(window.__weekSummaryRetries||0)+1;setTimeout(updateWeekFromSummary,250)}return}
+  weeklySummaryBusy=true;
+  const snapshot={
+    periodMode:periodMode.value,
+    filterWeek:filterWeek.value,
+    filterMonth:$('filterMonth')?.value||'',
+    dateFrom:$('dateFrom')?.value||'',
+    dateTo:$('dateTo')?.value||'',
+    filterYear:$('filterYear')?.value||''
+  };
+  const today=new Date();
+  const start=addDays(mondayOf(today),-7);
+  const end=addDays(start,6);
+  const rangeLabel=$('homeWeekRange');
+  if(rangeLabel)rangeLabel.textContent=`${brDate(start)} a ${brDate(end)} · segunda a domingo`;
+  periodMode.value='week';dispatch(periodMode,'change');
+  filterWeek.value=iso(start);dispatch(filterWeek,'input');dispatch(filterWeek,'change');
+  setTimeout(()=>{
+    fillWeekCard({
+      weekRevenue:$('revenue')?.textContent?.trim(),
+      weekProfit:$('profit')?.textContent?.trim(),
+      weekDistance:$('distance')?.textContent?.trim(),
+      weekEnergy:$('energy')?.textContent?.trim(),
+      weekEnergyCost:$('costEnergy')?.textContent?.trim(),
+      weekReserve:$('reserve')?.textContent?.trim(),
+      weekExpenses:$('expenses')?.textContent?.trim(),
+      weekRatios:$('ratios')?.textContent?.trim()
+    });
+    const note=$('homeWeekNote');
+    if(note){
+      const detail=$('detail')?.textContent?.trim()||'';
+      note.textContent=detail||'Resumo automático da última semana fechada.';
+    }
+    periodMode.value=snapshot.periodMode;dispatch(periodMode,'change');
+    if($('filterWeek')){$('filterWeek').value=snapshot.filterWeek;dispatch($('filterWeek'),'input');dispatch($('filterWeek'),'change')}
+    if($('filterMonth')){$('filterMonth').value=snapshot.filterMonth;dispatch($('filterMonth'),'input');dispatch($('filterMonth'),'change')}
+    if($('dateFrom')){$('dateFrom').value=snapshot.dateFrom;dispatch($('dateFrom'),'input');dispatch($('dateFrom'),'change')}
+    if($('dateTo')){$('dateTo').value=snapshot.dateTo;dispatch($('dateTo'),'input');dispatch($('dateTo'),'change')}
+    if($('filterYear')){$('filterYear').value=snapshot.filterYear;dispatch($('filterYear'),'input');dispatch($('filterYear'),'change')}
+    weeklySummaryBusy=false;
+  },120);
+}
+function scheduleWeekSummary(delay=180){clearTimeout(weeklySummaryTimer);weeklySummaryTimer=setTimeout(updateWeekFromSummary,delay)}
+window.addEventListener('load',()=>scheduleWeekSummary(500));
+window.addEventListener('focus',()=>scheduleWeekSummary(180));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleWeekSummary(180)});
+ document.addEventListener('submit',ev=>{if(ev.target&&['rideForm','cashForm','re_addform','homeEditForm'].includes(ev.target.id))scheduleWeekSummary(600)});
+ document.addEventListener('click',ev=>{
+   if(ev.target.closest('nav.tabs button[data-tab="inicio"]'))scheduleWeekSummary(180);
+   if(ev.target.closest('#rides button, #cashHistory button, #re_records button'))scheduleWeekSummary(400);
+ });
+})();
+</script>
+</body></html>
