@@ -363,6 +363,30 @@ function renderEfficiency(){
  $('effCost').textContent=km?brl(energy/km)+'/km':'—';
  $('effKmKwh').textContent=kwh?fmt(km/kwh)+' km/kWh':'—';
 }
+// Semana atual parcial: segunda-feira até o dia corrente, sem antecipar lançamentos futuros.
+// Reutiliza os mesmos totais financeiros do painel e do resumo, sem alterar filtros visíveis.
+function renderHomeWeeklySummary(){
+ const now=new Date(),todayLocal=today();
+ const monday=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7),12);
+ const begin=dateISO(monday),end=todayLocal;
+ const total=homeTotals(begin,end);
+ const weekdays=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+ const fmtDate=s=>s.split('-').reverse().join('/');
+ const dayName=weekdays[now.getDay()];
+ $('homeWeekRange').textContent=fmtDate(begin)+' a '+fmtDate(end)+' · segunda a '+dayName;
+ $('weekRevenue').textContent=brl(total.rev);
+ $('weekProfit').textContent=brl(total.profit);
+ $('weekDistance').textContent=fmt(total.km)+' km / '+duration(total.hours);
+ $('weekEnergy').textContent=fmt(total.kwh)+' kWh';
+ $('weekEnergyCost').textContent=brl(total.energy);
+ $('weekReserve').textContent=brl(total.reserve);
+ const kmRatio=total.km>0?total.profit/total.km:null;
+ const hourRatio=total.hours>0?total.profit/total.hours:null;
+ $('weekProfitKm').textContent=kmRatio===null?'—':brl(kmRatio)+'/km';
+ $('weekProfitKm').style.color=kmRatio===null?'':performanceColor(kmRatio);
+ $('weekProfitHour').textContent=hourRatio===null?'—':brl(hourRatio)+'/h';
+ $('weekProfitHour').style.color=hourRatio===null?'':performanceHourColor(hourRatio);
+}
 function renderHome(){if(!$('homeRevenue'))return;const date=homeSelectedDate,day=homeTotals(date,date);$('homeDateCaption').textContent=(date===today()?'Hoje':'Dia selecionado')+' · '+date.split('-').reverse().join('/');$('homeRevenue').textContent=brl(day.rev);$('homeProfit').textContent=brl(day.profit);$('homeKm').textContent=fmt(day.km)+' km';$('homeKwh').textContent=fmt(day.kwh)+' kWh';$('homeTime').textContent=duration(day.hours);$('homeEnergyCost').textContent=brl(day.energy);$('homeGrossHour').textContent=day.hours>0?brl(day.rev/day.hours)+'/h':'—';$('homeGrossKm').textContent=day.km>0?brl(day.rev/day.km)+'/km':'—';$('homeHour').textContent=day.hours>0?brl(day.profit/day.hours)+'/h':'—';$('homeHour').style.color=day.hours>0?performanceHourColor(day.profit/day.hours):'';$('homePerKm').textContent=day.km>0?brl(day.profit/day.km)+'/km':'—';$('homePerKm').style.color=day.km>0?performanceColor(day.profit/day.km):'';
  const periods=homeWorkingPeriods(homePeriod),a=homeWorkingTotals(periods.current),b=homeWorkingTotals(periods.previous);
  const complete=periods.current.length===periods.n&&periods.previous.length===periods.n;
@@ -377,7 +401,7 @@ function renderHome(){if(!$('homeRevenue'))return;const date=homeSelectedDate,da
   for(const id of ['cmpHourChange','cmpKmChange','cmpRevenueChange']){$(id).textContent='Sem base anterior completa';$(id).className='';}
  }
  $('cmpCaption').textContent=`${periods.current.length} de ${periods.n} dias com corridas (${briefDates(periods.current)}) × ${periods.previous.length} dias anteriores (${briefDates(periods.previous)}). Dias sem corridas não entram. ${complete?'Comparação entre períodos equivalentes.':'A variação será exibida quando houver dois períodos completos.'}`;
-renderPerformance();renderEfficiency()}
+renderPerformance();renderEfficiency();renderHomeWeeklySummary()}
 function homeChargeRows(){try{return window.BYDLocal?.get()?.records||[]}catch{return []}}
 function getHomeItem(type,id){const items=type==='ride'?state.rides:type==='expense'?state.expenses:homeChargeRows();return items.find(x=>x.id===id)}
 function closeHomeEditor(){$('homeEditOverlay').hidden=true;editing=null;$('homeEditStatus').textContent=''}
